@@ -99,10 +99,14 @@
 - (void)sendToDesktop
 {
     NSUserDefaults* defaults = [NSUserDefaults standardUserDefaults];
+    // On current macOS the wallpaper is drawn by a window at (or just above)
+    // kCGDesktopWindowLevel, so a window at that level or below stays hidden
+    // behind it. Stay one/two steps above the wallpaper; desktop icons live
+    // far higher (kCGDesktopIconWindowLevel), so they remain on top.
     if ([[defaults valueForKey:@"compatibilityMode"] boolValue]) {
-        [self setLevel:kCGDesktopWindowLevel - 1];
+        [self setLevel:kCGDesktopWindowLevel + 1];
     } else {
-        [self setLevel:kCGDesktopWindowLevel];
+        [self setLevel:kCGDesktopWindowLevel + 2];
     }
 }
 
