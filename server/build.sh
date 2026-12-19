@@ -33,6 +33,7 @@ fi
 
 # nothing to do when the server is already built from the current sources
 if [ -d release/node_modules ] && [ -x release/localnode ] && [ -f release/server.js ] && \
+   [ "$(wc -c < release/public/client.js 2>/dev/null || echo 0)" -gt 10000 ] && \
    [ -z "$(find src client.coffee server.coffee package.json -newer release/server.js -print -quit)" ]; then
   echo "widget server is up to date"
   exit 0

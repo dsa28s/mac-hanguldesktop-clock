@@ -1,4 +1,4 @@
-const RenderLoop = require('./RenderLoop');
+const RenderLoop = require('./renderLoop');
 const Timer = require('./Timer');
 const runCommand = require('./runCommand');
 const snabbdom = require('snabbdom');
