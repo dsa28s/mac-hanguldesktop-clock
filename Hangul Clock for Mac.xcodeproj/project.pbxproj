@@ -291,7 +291,6 @@
 				DC5E277C197034FF00CBDA8B /* Code Sign Frameworks */,
 				BA9664541E4B188D00844601 /* Embed Frameworks */,
 				D04724B444A6874440504026 /* [CP] Embed Pods Frameworks */,
-				FB2B221C085FFB4F82729300 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -435,21 +434,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "#LOCATION=\"${BUILT_PRODUCTS_DIR}\"/\"${FRAMEWORKS_FOLDER_PATH}\"\n#IDENTITY=\"Developer ID Application: Felix Hageloh\"\n#codesign --verbose --force --sign \"$IDENTITY\" \"$LOCATION/Sparkle.framework/Versions/A\"\n#codesign --verbose --force --sign \"$IDENTITY\" \"$LOCATION/SocketRocket.framework/Versions/A\"";
-			showEnvVarsInLog = 0;
-		};
-		FB2B221C085FFB4F82729300 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${SRCROOT}/Pods/Target Support Files/Pods-Hangul Clock/Pods-Hangul Clock-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
