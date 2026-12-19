@@ -19,7 +19,7 @@
 ### 실행조건
 macOS 11 (Big Sur) 이상
 
-* 번들된 위젯 서버(`localnode`, Node.js v5.1.1)가 아직 Intel(x86_64) 전용이라 Apple Silicon Mac에서는 Rosetta 2가 필요합니다.
+* Intel(x86_64) Mac용 빌드입니다(`ARCHS = x86_64`). 번들된 위젯 서버(`localnode`, Node.js v5.1.1)도 Intel 전용이라, Apple Silicon Mac에서 쓰려면 Rosetta 2가 필요하고 `ARCHS`를 `$(ARCHS_STANDARD)`로 바꿔야 합니다.
 * 키보드 보조키(⌘/⌃/⌥/⇧) 상호작용을 쓰려면 시스템 설정 > 개인정보 보호 및 보안 > 입력 모니터링에서 앱을 허용해야 합니다.
 
 ### 빌드
