@@ -68,7 +68,9 @@ style: """
   .SangsClock>:first-child:after {bottom:0;left:0;border-width: 0 0 0px 0px}
 
 """
-command: "id -F && curl -sD -o /dev/null 'https://hangulclock.sangs.me/154/'"
+# The widget only renders once this command succeeds, so it must never fail:
+# fetch the message with a short timeout and fall back to a default one.
+command: "id -F; curl -sf -m 5 'https://hangulclock.sangs.me/154/' || echo '오늘도 수고한 당신에게'"
 
 refreshFrequency: 10000 # (1000 * n) seconds
 
