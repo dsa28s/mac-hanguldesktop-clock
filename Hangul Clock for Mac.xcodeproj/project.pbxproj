@@ -420,7 +420,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "export PATH=$PATH:/usr/local/bin\ncd server && npm run-script release";
+			shellScript = "\"${SRCROOT}/server/build.sh\"\n";
 		};
 		DC5E277C197034FF00CBDA8B /* Code Sign Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;

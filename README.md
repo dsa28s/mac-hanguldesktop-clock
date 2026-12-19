@@ -19,14 +19,16 @@
 ### 실행조건
 macOS 11 (Big Sur) 이상
 
-* Intel(x86_64) Mac용 빌드입니다(`ARCHS = x86_64`). 번들된 위젯 서버(`localnode`, Node.js v5.1.1)도 Intel 전용이라, Apple Silicon Mac에서 쓰려면 Rosetta 2가 필요하고 `ARCHS`를 `$(ARCHS_STANDARD)`로 바꿔야 합니다.
+* Intel(x86_64) Mac용 빌드입니다(`ARCHS = x86_64`).
 * 키보드 보조키(⌘/⌃/⌥/⇧) 상호작용을 쓰려면 시스템 설정 > 개인정보 보호 및 보안 > 입력 모니터링에서 앱을 허용해야 합니다.
 
 ### 빌드
-```
+1. Xcode, CocoaPods, 그리고 **Node.js 22 (LTS)** 가 필요합니다. Node.js는 https://nodejs.org 의 공식 설치 파일로 설치하세요 (Homebrew 등 다른 방식의 Node는 앱에 포함할 수 없어 빌드가 중단됩니다).
+2. ```
 pod install
 open "Hangul Clock for Mac.xcworkspace"
 ```
+빌드 시 `server/build.sh`가 위젯 서버를 빌드하고, 사용 중인 Node 22 실행 파일을 앱에 `localnode`로 포함합니다 (첫 빌드는 npm 패키지 설치 때문에 몇 분 걸립니다).
 CocoaPods로 SocketRocket 0.7.x, Sparkle 1.27.x를 설치합니다 (Podfile.lock은 `pod install` 시 새로 생성됩니다).
 
 ### 문구

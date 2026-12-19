@@ -10,20 +10,21 @@ module.exports = (directoryPath, callback) ->
     if !fs.existsSync(directoryPath)
       throw new Error "could not find #{directoryPath}"
 
-    watcher = fsevents directoryPath
-    watcher.on 'change', (filePath, info) ->
-      switch info.event
-        when 'modified', 'moved-in', 'created'
-          findFiles filePath, info.type, registerFile
-        when 'moved-out', 'deleted'
-          unregisterFiles filePath
+    # fsevents 2.x: watch() returns an (async) function that stops watching
+    stopWatching = fsevents.watch directoryPath, (filePath, flags) ->
+      info = fsevents.getInfo filePath, flags
+      if fs.existsSync filePath
+        # created, modified or moved in
+        findFiles filePath, info.type, registerFile
+      else
+        # deleted or moved out
+        unregisterFiles filePath
 
-    watcher.start()
     console.log 'watching', directoryPath
 
     findFiles directoryPath, 'directory', registerFile
 
-    watcher
+    {stop: -> stopWatching()}
 
   registerFile = (filePath) ->
     filePath = filePath.normalize()

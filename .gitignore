@@ -1,0 +1,5 @@
+
+# widget server build output (created by server/build.sh)
+server/node_modules/
+server/release/node_modules/
+server/release/localnode

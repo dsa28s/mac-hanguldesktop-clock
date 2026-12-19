@@ -35,7 +35,7 @@
     "cors-anywhere": "^0.4.0",
     "escodegen": "^1.8.0",
     "esprima": "^2.7.2",
-    "fsevents": "^1.0.6",
+    "fsevents": "^2.3.3",
     "jquery": "^2.2.0",
     "minimist": "0.0.8",
     "ms": "^0.7.1",
@@ -49,5 +49,8 @@
     "through2": "^2.0.1",
     "tosource": "~0.1.1",
     "ws": "^1.0.0"
+  },
+  "overrides": {
+    "fsevents": "^2.3.3"
   }
 }
