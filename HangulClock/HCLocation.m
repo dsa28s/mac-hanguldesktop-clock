@@ -75,8 +75,24 @@
 {
     if (serviceStarted) { return; }
 
+    // macOS 10.15+ asks the user for permission (needs NSLocationUsageDescription)
+    CLAuthorizationStatus status = [self authorizationStatus];
+    if (status == kCLAuthorizationStatusNotDetermined) {
+        if (@available(macOS 10.15, *)) {
+            [locationManager requestWhenInUseAuthorization];
+        }
+    }
+
     [locationManager startUpdatingLocation];
     serviceStarted = YES;
+}
+
+- (CLAuthorizationStatus)authorizationStatus
+{
+    if (@available(macOS 11.0, *)) {
+        return locationManager.authorizationStatus;
+    }
+    return [CLLocationManager authorizationStatus];
 }
 
 - (void)stopService
@@ -101,7 +117,13 @@
     
     
     NSDate *timestamp = location.timestamp;
-    NSDictionary *address = placeMark.addressDictionary;
+    // CLPlacemark.addressDictionary is deprecated; use the typed properties.
+    NSString* street = placeMark.thoroughfare ?: @"";
+    if (placeMark.subThoroughfare) {
+        street = [street length]
+            ? [NSString stringWithFormat:@"%@ %@", street, placeMark.subThoroughfare]
+            : placeMark.subThoroughfare;
+    }
     
     NSString* format = @"{ \
         \"position\": { \
@@ -137,12 +159,12 @@
         altitudeAccuracy,
         heading,
         speed,
-        address[@"Street"],
-        address[@"City"],
-        address[@"ZIP"],
-        address[@"Country"],
-        address[@"State"],
-        address[@"CountryCode"]
+        street,
+        placeMark.locality ?: @"",
+        placeMark.postalCode ?: @"",
+        placeMark.country ?: @"",
+        placeMark.administrativeArea ?: @"",
+        placeMark.ISOcountryCode ?: @""
     ];
 
 }
@@ -161,7 +183,7 @@
     [geoCoder
         reverseGeocodeLocation:location
         completionHandler:^(NSArray *placemarks, NSError *error) {
-            if (error) return;
+            if (error || [placemarks count] == 0) return;
             CLPlacemark *placemark = ((CLPlacemark*)placemarks[0]);
             currentPosition = [self toJSString:location placeMark:placemark];
             
@@ -178,6 +200,15 @@
 - (void)locationManager:(CLLocationManager *)manager
     didFailWithError:(NSError *)error
 {
+    NSLog(@"location error: %@", error);
+}
+
+- (void)locationManagerDidChangeAuthorization:(CLLocationManager *)manager
+{
+    if (!serviceStarted) return;
+
+    // permission was granted after the first request: make sure updates flow
+    [manager startUpdatingLocation];
 }
 
 

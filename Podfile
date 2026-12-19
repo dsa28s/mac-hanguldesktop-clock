@@ -1,11 +1,9 @@
-# Uncomment the next line to define a global platform for your project
-# platform :ios, '9.0'
+platform :osx, '11.0'
 
 target 'Hangul Clock' do
-  # Uncomment the next line if you're using Swift or would like to use dynamic frameworks
-  # use_frameworks!
-
   # Pods for Hangul Clock
-  pod 'SocketRocket'
-  pod 'Sparkle'
+  # SocketRocket 0.7+ ships arm64/x86_64 and supports current macOS SDKs.
+  pod 'SocketRocket', '~> 0.7.1'
+  # Sparkle 1.27 is the last 1.x release (universal binary, works on current macOS).
+  pod 'Sparkle', '~> 1.27'
 end

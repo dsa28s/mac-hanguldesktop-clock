@@ -7,6 +7,11 @@
  */
 
 #import "HCPreferencesController.h"
+#import <ServiceManagement/ServiceManagement.h>
+
+// LSSharedFileList login items are only used on macOS < 13 (SMAppService replaces them).
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
 
 @implementation HCPreferencesController {
     LSSharedFileListRef loginItems;
@@ -27,16 +32,20 @@
         [self setDefaultWidgetDir];
         [self setDefaultInteractionShortcutKey];
         
-        // watch for login item changes
-        loginItems = LSSharedFileListCreate(NULL,
-                                            kLSSharedFileListSessionLoginItems,
-                                            NULL);
-        
-        LSSharedFileListAddObserver(loginItems,
-                                    CFRunLoopGetMain(),
-                                    kCFRunLoopCommonModes,
-                                    loginItemsChanged,
-                                    (__bridge void*)self);
+        // watch for login item changes (legacy API, macOS < 13 only)
+        if (@available(macOS 13.0, *)) {
+            loginItems = NULL;
+        } else {
+            loginItems = LSSharedFileListCreate(NULL,
+                                                kLSSharedFileListSessionLoginItems,
+                                                NULL);
+            
+            LSSharedFileListAddObserver(loginItems,
+                                        CFRunLoopGetMain(),
+                                        kCFRunLoopCommonModes,
+                                        loginItemsChanged,
+                                        (__bridge void*)self);
+        }
         shortcutMapping = @{
             @"cmd"  : @(kCGEventFlagMaskCommand),
             @"ctrl" : @(kCGEventFlagMaskControl),
@@ -89,7 +98,7 @@
     [openPanel setCanChooseDirectories:YES];
     
     [openPanel beginSheetModalForWindow:self.window completionHandler:^(NSInteger result) {
-        if (result == NSFileHandlingPanelOKButton) {
+        if (result == NSModalResponseOK) {
             [self setWidgetDir:[openPanel URLs][0]];
         }
         
@@ -102,13 +111,46 @@
     NSData* widgetDir = [[NSUserDefaults standardUserDefaults]
                          objectForKey:@"widgetDirectory"];
     
-    return [NSKeyedUnarchiver unarchiveObjectWithData:widgetDir];
+    return [self unarchiveObjectOfClass:[NSURL class] fromData:widgetDir];
+}
+
+// Values are stored in NSUserDefaults as keyed archives (kept compatible with
+// data written by older versions of the app).
+- (id)unarchiveObjectOfClass:(Class)aClass fromData:(NSData*)data
+{
+    if (![data isKindOfClass:[NSData class]]) return nil;
+    
+    NSError* error = nil;
+    id object = [NSKeyedUnarchiver unarchivedObjectOfClass:aClass
+                                                  fromData:data
+                                                     error:&error];
+    if (!object) {
+        // data written by older versions of the app (not secure-coded)
+        id legacy = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+        if ([legacy isKindOfClass:aClass]) {
+            return legacy;
+        }
+        NSLog(@"couldn't decode preference: %@", error);
+    }
+    return object;
+}
+
+- (NSData*)archiveObject:(id<NSSecureCoding>)object
+{
+    NSError* error = nil;
+    NSData* data = [NSKeyedArchiver archivedDataWithRootObject:object
+                                         requiringSecureCoding:YES
+                                                         error:&error];
+    if (!data) {
+        NSLog(@"couldn't encode preference: %@", error);
+    }
+    return data;
 }
 
 - (void)setWidgetDir:(NSURL*)newDir
 {
     NSUserDefaults* defaults = [NSUserDefaults standardUserDefaults];
-    [defaults setObject:[NSKeyedArchiver archivedDataWithRootObject:newDir]
+    [defaults setObject:[self archiveObject:newDir]
                  forKey:@"widgetDirectory"];
     
     [self widgetDirChanged:newDir];
@@ -135,7 +177,7 @@
     
     [self createIfNotExists:defaultDir];
     
-    NSData* encodedDir = [NSKeyedArchiver archivedDataWithRootObject:defaultDir];
+    NSData* encodedDir = [self archiveObject:defaultDir];
     NSDictionary *appDefaults = [NSDictionary dictionaryWithObject:encodedDir
                                                             forKey:@"widgetDirectory"];
     [[NSUserDefaults standardUserDefaults] registerDefaults:appDefaults];
@@ -149,7 +191,7 @@
     NSError* error;
     
     if ([fileManager fileExistsAtPath:[defaultWidgetDir path] isDirectory:&isDir] && isDir) {
-        [fileManager removeItemAtPath:defaultWidgetDir error:&error];
+        [fileManager removeItemAtURL:defaultWidgetDir error:&error];
     }
     
     [fileManager createDirectoryAtURL:defaultWidgetDir
@@ -201,13 +243,13 @@
     NSData* data = [[NSUserDefaults standardUserDefaults]
                         objectForKey:@"interactionShortcut"];
     
-    return [NSKeyedUnarchiver unarchiveObjectWithData:data];
+    return [self unarchiveObjectOfClass:[NSString class] fromData:data];
 }
 
 - (void)setDefaultInteractionShortcutKey
 {
     
-    NSData* encodedKey = [NSKeyedArchiver archivedDataWithRootObject:@"none"];
+    NSData* encodedKey = [self archiveObject:@"none"];
     NSDictionary *appDefaults = [NSDictionary dictionaryWithObject:encodedKey
                                                             forKey:@"interactionShortcut"];
     [[NSUserDefaults standardUserDefaults] registerDefaults:appDefaults];
@@ -222,7 +264,7 @@
     currentShortcut = [shortcut unsignedIntValue];
     
     NSUserDefaults* defaults = [NSUserDefaults standardUserDefaults];
-    [defaults setObject:[NSKeyedArchiver archivedDataWithRootObject:shortcutKey]
+    [defaults setObject:[self archiveObject:shortcutKey]
                  forKey:@"interactionShortcut"];
 }
 
@@ -246,11 +288,38 @@
 
 - (BOOL)startAtLogin
 {
-    return [self getLoginItem] != NULL;
+    if (@available(macOS 13.0, *)) {
+        SMAppServiceStatus status = [SMAppService mainAppService].status;
+        return status == SMAppServiceStatusEnabled ||
+               status == SMAppServiceStatusRequiresApproval;
+    }
+    
+    LSSharedFileListItemRef item = [self getLoginItem];
+    if (item) {
+        CFRelease(item);
+        return YES;
+    }
+    return NO;
 }
 
 - (void)setStartAtLogin:(BOOL)doStart
 {
+    [self applyStartAtLogin:doStart];
+}
+
+- (void)applyStartAtLogin:(BOOL)doStart
+{
+    if (@available(macOS 13.0, *)) {
+        SMAppService* service = [SMAppService mainAppService];
+        NSError* error = nil;
+        BOOL ok = doStart ? [service registerAndReturnError:&error]
+                          : [service unregisterAndReturnError:&error];
+        if (!ok) {
+            NSLog(@"couldn't change login item: %@", error);
+        }
+        return;
+    }
+    
     if (doStart) {
         NSURL *bundleURL = [NSURL fileURLWithPath:[[NSBundle mainBundle] bundlePath]];
         LSSharedFileListInsertItemURL(loginItems,
@@ -272,7 +341,10 @@
 
 - (LSSharedFileListItemRef)getLoginItem
 {
+    if (!loginItems) return NULL;
+    
     CFArrayRef snapshotRef = LSSharedFileListCopySnapshot(loginItems, NULL);
+    if (!snapshotRef) return NULL;
     NSURL *bundleURL = [NSURL fileURLWithPath:[[NSBundle mainBundle] bundlePath]];
     
     LSSharedFileListItemRef itemRef = NULL;
@@ -307,13 +379,16 @@ static void loginItemsChanged(LSSharedFileListRef listRef, void *context)
 
 - (void)dealloc
 {
-    LSSharedFileListRemoveObserver(loginItems,
-                                   CFRunLoopGetMain(),
-                                   kCFRunLoopCommonModes,
-                                   loginItemsChanged,
-                                   (__bridge void*)self);
-    CFRelease(loginItems);
+    if (loginItems) {
+        LSSharedFileListRemoveObserver(loginItems,
+                                       CFRunLoopGetMain(),
+                                       kCFRunLoopCommonModes,
+                                       loginItemsChanged,
+                                       (__bridge void*)self);
+        CFRelease(loginItems);
+    }
 }
 
+#pragma clang diagnostic pop
 
 @end

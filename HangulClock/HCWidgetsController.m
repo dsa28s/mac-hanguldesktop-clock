@@ -7,6 +7,7 @@
  */
 
 #import <AppKit/AppKit.h>
+#import <UserNotifications/UserNotifications.h>
 #import "AppDelegate.h"
 #import "HCWidgetsController.h"
 #import "HCWidgetsStore.h"
@@ -48,8 +49,16 @@
 
 - (void) relaunch
 {
-    [[NSWorkspace sharedWorkspace] launchApplication:[NSString stringWithUTF8String:executablePath]];
-    exit(0);
+    NSURL* appURL = [NSURL fileURLWithFileSystemRepresentation:executablePath
+                                                   isDirectory:NO
+                                                 relativeToURL:nil];
+    [[NSWorkspace sharedWorkspace]
+        openApplicationAtURL:appURL
+        configuration:[NSWorkspaceOpenConfiguration configuration]
+        completionHandler:^(NSRunningApplication* app, NSError* error) {
+            exit(0);
+        }
+    ];
 }
 
 @end
@@ -495,7 +504,11 @@ static NSInteger const WIDGET_MENU_ITEM_TAG = 42;
     alert.messageText = @"한글시계 재시작";
     alert.informativeText = @"설정값을 반영하기 위해 한글시계가 재시작됩니다.";
     [alert addButtonWithTitle:@"확인"];
-    [alert beginSheetModalForWindow:nil modalDelegate:self didEndSelector:@selector(someMethodDidEnd:returnCode:contextInfo:) contextInfo:nil];
+    
+    // There is no window to attach a sheet to (menu bar app), so run modally.
+    // The old sheet API with a nil window never called back.
+    [alert runModal];
+    [self relaunchApp];
 }
 
 - (void)toggleMessageDirection_Top:(id)sender
@@ -603,19 +616,20 @@ static NSInteger const WIDGET_MENU_ITEM_TAG = 42;
     }
 }
 
-- (void) someMethodDidEnd:(NSAlert *)alert returnCode:(int)returnCode contextInfo:(void *)contextInfo
+- (void)relaunchApp
 {
-    /*NSArray *applications = [NSRunningApplication runningApplicationsWithBundleIdentifier:@"me.sangs.hangul.coding.mac"];
-    if (applications.count) {
-        [(NSRunningApplication *)applications[0] terminate];
-    }*/
+    NSString* path = [[NSBundle mainBundle] bundlePath];
+    NSTask* task = [[NSTask alloc] init];
     
-    NSString* path = [[NSBundle mainBundle] resourcePath].stringByDeletingLastPathComponent.stringByDeletingLastPathComponent;
-    NSTask* task = [NSTask alloc];
+    // -n: start a new instance even though this one is still running
+    task.executableURL = [NSURL fileURLWithPath:@"/usr/bin/open"];
+    task.arguments = @[@"-n", path];
     
-    task.launchPath = @"/usr/bin/open";
-    task.arguments = [NSArray arrayWithObjects:path, nil];
-    [task launch];
+    NSError* error = nil;
+    if (![task launchAndReturnError:&error]) {
+        NSLog(@"couldn't relaunch: %@", error);
+        return;
+    }
     
     exit(0);
 }
@@ -653,7 +667,7 @@ static NSInteger const WIDGET_MENU_ITEM_TAG = 42;
     NSString* widgetId = [(NSMenuItem*)sender representedObject];
     NSString* filePath = [widgets get:widgetId][@"filePath"];
     
-    if (![[NSWorkspace sharedWorkspace] openFile:filePath]) {
+    if (![[NSWorkspace sharedWorkspace] openURL:[NSURL fileURLWithPath:filePath]]) {
         NSString* message = @"Please configure an app to edit .%@ files";
         [self
             notifyUser: [NSString
@@ -666,12 +680,33 @@ static NSInteger const WIDGET_MENU_ITEM_TAG = 42;
 
 - (void)notifyUser:(NSString*)message withTitle:(NSString*)title
 {
-    NSUserNotification *notification = [[NSUserNotification alloc] init];
-    notification.title = title;
-    notification.informativeText = message;
+    UNUserNotificationCenter* center = [UNUserNotificationCenter
+        currentNotificationCenter
+    ];
     
-    [[NSUserNotificationCenter defaultUserNotificationCenter]
-        deliverNotification:notification
+    [center
+        requestAuthorizationWithOptions: UNAuthorizationOptionAlert
+        completionHandler: ^(BOOL granted, NSError* error) {
+            if (!granted) {
+                NSLog(@"notifications not allowed: %@", error);
+                return;
+            }
+            
+            UNMutableNotificationContent* content = [
+                [UNMutableNotificationContent alloc] init
+            ];
+            content.title = title;
+            content.body = message;
+            
+            [center
+                addNotificationRequest: [UNNotificationRequest
+                    requestWithIdentifier: [[NSUUID UUID] UUIDString]
+                    content: content
+                    trigger: nil
+                ]
+                withCompletionHandler: nil
+            ];
+        }
     ];
 }
 

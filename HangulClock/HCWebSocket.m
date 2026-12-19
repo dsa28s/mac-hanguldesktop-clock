@@ -37,9 +37,25 @@
 - (void)send:(id)message
 {
     if (ws && ws.readyState == SR_OPEN) {
-        [ws send:message];
+        [self sendNow:message];
     } else {
         [queuedMessages addObject: message];
+    }
+}
+
+// SRWebSocket -send: is deprecated in SocketRocket 0.6+
+- (void)sendNow:(id)message
+{
+    NSError* error = nil;
+    
+    if ([message isKindOfClass:[NSData class]]) {
+        [ws sendData:message error:&error];
+    } else {
+        [ws sendString:[message description] error:&error];
+    }
+    
+    if (error) {
+        NSLog(@"websocket send failed: %@", error);
     }
 }
 
@@ -83,7 +99,7 @@
 - (void)webSocketDidOpen:(SRWebSocket *)webSocket
 {
     for (id message in queuedMessages) {
-        [ws send:message];
+        [self sendNow:message];
     }
     
     [queuedMessages removeAllObjects];

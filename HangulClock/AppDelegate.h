@@ -7,9 +7,10 @@
  */
 
 #import <Cocoa/Cocoa.h>
+#import <UserNotifications/UserNotifications.h>
 #import "HCScreenChangeListener.h"
 
-@interface AppDelegate : NSObject <NSApplicationDelegate, NSUserNotificationCenterDelegate, HCScreenChangeListener>
+@interface AppDelegate : NSObject <NSApplicationDelegate, UNUserNotificationCenterDelegate, HCScreenChangeListener>
 
 @property (weak) IBOutlet NSMenu *statusBarMenu;
 @property (readonly) NSArray* widgets;

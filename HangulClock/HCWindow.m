@@ -18,7 +18,7 @@
 
     self = [super
         initWithContentRect: NSMakeRect(0, 0, 0, 0)
-        styleMask: NSBorderlessWindowMask
+        styleMask: NSWindowStyleMaskBorderless
         backing: NSBackingStoreBuffered
         defer: NO
     ];
@@ -111,7 +111,13 @@
     if (self.isInFront) return;
 
     [self setLevel:kCGNormalWindowLevel-1];
-    [NSApp activateIgnoringOtherApps:NO];
+    // activateIgnoringOtherApps: is deprecated since macOS 14; with NO it was
+    // a plain activation request, which [NSApp activate] covers there.
+    if (@available(macOS 14.0, *)) {
+        [NSApp activate];
+    } else {
+        [NSApp activateIgnoringOtherApps:NO];
+    }
     [self makeKeyAndOrderFront:self];
 }
 

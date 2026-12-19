@@ -89,11 +89,6 @@
 		BA14BB261E4A2D1600A9EB37 /* HCWindow.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HCWindow.m; path = HangulClock/HCWindow.m; sourceTree = SOURCE_ROOT; };
 		BA14BB351E4A2D8100A9EB37 /* HCWidgetForScripting.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HCWidgetForScripting.h; path = HangulClock/HCWidgetForScripting.h; sourceTree = SOURCE_ROOT; };
 		BA14BB361E4A2D8100A9EB37 /* HCWidgetForScripting.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HCWidgetForScripting.m; path = HangulClock/HCWidgetForScripting.m; sourceTree = SOURCE_ROOT; };
-		BA14BB381E4A2D8F00A9EB37 /* WKBase.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = WKBase.h; path = HangulClock/WKBase.h; sourceTree = SOURCE_ROOT; };
-		BA14BB391E4A2D8F00A9EB37 /* WKInspector.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = WKInspector.h; path = HangulClock/WKInspector.h; sourceTree = SOURCE_ROOT; };
-		BA14BB3A1E4A2D8F00A9EB37 /* WKPage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = WKPage.h; path = HangulClock/WKPage.h; sourceTree = SOURCE_ROOT; };
-		BA14BB3B1E4A2D8F00A9EB37 /* WKView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = WKView.h; path = HangulClock/WKView.h; sourceTree = SOURCE_ROOT; };
-		BA14BB3C1E4A2D8F00A9EB37 /* WKWebViewInternal.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = WKWebViewInternal.h; path = HangulClock/WKWebViewInternal.h; sourceTree = SOURCE_ROOT; };
 		BA14BB3D1E4A2D9F00A9EB37 /* widget-status-hidden.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "widget-status-hidden.png"; path = "HangulClock/widget-status-hidden.png"; sourceTree = SOURCE_ROOT; };
 		BA14BB3E1E4A2D9F00A9EB37 /* widget-status-hidden@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "widget-status-hidden@2x.png"; path = "HangulClock/widget-status-hidden@2x.png"; sourceTree = SOURCE_ROOT; };
 		BA14BB3F1E4A2D9F00A9EB37 /* widget-status-visible.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "widget-status-visible.png"; path = "HangulClock/widget-status-visible.png"; sourceTree = SOURCE_ROOT; };
@@ -108,7 +103,6 @@
 		BA14BB521E4A313900A9EB37 /* HCWidgetController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = HCWidgetController.h; path = HangulClock/HCWidgetController.h; sourceTree = SOURCE_ROOT; };
 		BA14BB541E4A356600A9EB37 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = HangulClock/Base.lproj/MainMenu.xib; sourceTree = SOURCE_ROOT; };
 		BA8FE1341E4A381C005B9911 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = HangulClock/en.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
-		BA96644A1E4B183200844601 /* SocketRocket.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = SocketRocket.framework; sourceTree = "<group>"; };
 		BAF0CB9B1E4A3E6D00CFF3A4 /* HCPreferencesController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HCPreferencesController.h; path = HangulClock/HCPreferencesController.h; sourceTree = SOURCE_ROOT; };
 		BAF0CB9C1E4A3E6D00CFF3A4 /* HCPreferencesController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HCPreferencesController.m; path = HangulClock/HCPreferencesController.m; sourceTree = SOURCE_ROOT; };
 		BAF0CB9D1E4A3E6D00CFF3A4 /* HCPreferencesController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; name = HCPreferencesController.xib; path = HangulClock/HCPreferencesController.xib; sourceTree = SOURCE_ROOT; };
@@ -155,11 +149,6 @@
 		DC404DEB1D26BAA400305CE2 /* WKHeaders */ = {
 			isa = PBXGroup;
 			children = (
-				BA14BB381E4A2D8F00A9EB37 /* WKBase.h */,
-				BA14BB391E4A2D8F00A9EB37 /* WKInspector.h */,
-				BA14BB3A1E4A2D8F00A9EB37 /* WKPage.h */,
-				BA14BB3B1E4A2D8F00A9EB37 /* WKView.h */,
-				BA14BB3C1E4A2D8F00A9EB37 /* WKWebViewInternal.h */,
 			);
 			name = WKHeaders;
 			sourceTree = "<group>";
@@ -167,7 +156,6 @@
 		DC43AD7317EC2D9500241CC2 = {
 			isa = PBXGroup;
 			children = (
-				BA96644A1E4B183200844601 /* SocketRocket.framework */,
 				DC43AD8517EC2D9500241CC2 /* Hangul Clock */,
 				DCECA1C21893F1C300C0CA32 /* server */,
 				DC43AD7E17EC2D9500241CC2 /* Frameworks */,
@@ -550,7 +538,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 10.10;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
 			};
@@ -589,7 +577,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 10.10;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				SDKROOT = macosx;
 			};
 			name = Release;
@@ -614,7 +602,7 @@
 				GCC_PREFIX_HEADER = "HangulClock/Hangul Clock for Mac-Prefix.pch";
 				INFOPLIST_FILE = "HangulClock/Hangul Clock for Mac-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 10.10;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				OTHER_CODE_SIGN_FLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = me.sangs.hangul.coding.mac;
 				PRODUCT_NAME = "Today - Hangul Clock";
@@ -645,7 +633,7 @@
 				GCC_PREFIX_HEADER = "HangulClock/Hangul Clock for Mac-Prefix.pch";
 				INFOPLIST_FILE = "HangulClock/Hangul Clock for Mac-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 10.10;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				OTHER_CODE_SIGN_FLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = me.sangs.hangul.coding.mac;
 				PRODUCT_NAME = "Today - Hangul Clock";

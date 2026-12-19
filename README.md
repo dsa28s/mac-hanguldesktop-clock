@@ -17,7 +17,17 @@
 4. 끝!
 
 ### 실행조건
-Mac OS X 10.10 +
+macOS 11 (Big Sur) 이상
+
+* 번들된 위젯 서버(`localnode`, Node.js v5.1.1)가 아직 Intel(x86_64) 전용이라 Apple Silicon Mac에서는 Rosetta 2가 필요합니다.
+* 키보드 보조키(⌘/⌃/⌥/⇧) 상호작용을 쓰려면 시스템 설정 > 개인정보 보호 및 보안 > 입력 모니터링에서 앱을 허용해야 합니다.
+
+### 빌드
+```
+pod install
+open "Hangul Clock for Mac.xcworkspace"
+```
+CocoaPods로 SocketRocket 0.7.x, Sparkle 1.27.x를 설치합니다 (Podfile.lock은 `pod install` 시 새로 생성됩니다).
 
 ### 문구
 문구는 '문구서버' 로부터 받아오며, 곧 사용자가 변경할 수 있도록 업데이트 될 예정입니다.

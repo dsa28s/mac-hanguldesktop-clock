@@ -14,11 +14,6 @@
 #import "HCWidgetsController.h"
 #import "HCWidgetsStore.h"
 #import "HCWebSocket.h"
-#import "WKInspector.h"
-#import "WKView.h"
-#import "WKPage.h"
-#import "WKWebViewInternal.h"
-
 #import <AppKit/AppKit.h>
 
 @import WebKit;
@@ -29,7 +24,7 @@ int const PORT = 2320;
 - (NSString *)urlencode {
     NSMutableString *output = [NSMutableString string];
     const unsigned char *source = (const unsigned char *)[self UTF8String];
-    int sourceLen = strlen((const char *)source);
+    int sourceLen = (int)strlen((const char *)source);
     for (int i = 0; i < sourceLen; ++i) {
         const unsigned char thisChar = source[i];
         if (thisChar == ' '){
@@ -127,12 +122,8 @@ int const PORT = 2320;
         [widgetsController render];
     }];
     
-    // make sure notifcations always show
-    NSUserNotificationCenter* unc = [NSUserNotificationCenter
-        defaultUserNotificationCenter
-    ];
-    unc.delegate = self;
-    
+    // make sure notifications always show, even though we're the active app
+    [UNUserNotificationCenter currentNotificationCenter].delegate = self;
 
     [[[NSWorkspace sharedWorkspace] notificationCenter]
         addObserver: self
@@ -183,10 +174,8 @@ int const PORT = 2320;
     
     NSImage *image = [[NSBundle mainBundle] imageForResource:@"status-icon"];
     [image setTemplate:YES];
-    [item setImage: image];
-    [item setHighlightMode:YES];
+    item.button.image = image;
     [item setMenu:aMenu];
-    [item setEnabled:YES];
 
     return item;
 }
@@ -222,7 +211,7 @@ int const PORT = 2320;
         });
     };
     
-    [task setLaunchPath:nodePath];
+    task.executableURL = [NSURL fileURLWithPath:nodePath];
     [task setArguments:@[
         serverPath,
         @"-d", widgetPath,
@@ -231,7 +220,13 @@ int const PORT = 2320;
         
     ]];
     
-    [task launch];
+    NSError* launchError = nil;
+    if (![task launchAndReturnError:&launchError]) {
+        // e.g. the bundled node binary is x86_64-only and Rosetta is missing
+        NSLog(@"couldn't launch widget server: %@", launchError);
+        [task.standardOutput fileHandleForReading].readabilityHandler = nil;
+        return nil;
+    }
     return task;
 }
 
@@ -414,7 +409,11 @@ int const PORT = 2320;
 - (IBAction)showPreferences:(id)sender
 {
     [preferences showWindow:nil];
-    [NSApp activateIgnoringOtherApps:YES];
+    if (@available(macOS 14.0, *)) {
+        [NSApp activate];
+    } else {
+        [NSApp activateIgnoringOtherApps:YES];
+    }
     [preferences.window makeKeyAndOrderFront:self];
 }
 
@@ -424,15 +423,11 @@ int const PORT = 2320;
     [screensController syncScreens:self];
 }
 
-- (void)detachInspector:(WKInspectorRef)inspector
+- (void)userNotificationCenter:(UNUserNotificationCenter *)center
+       willPresentNotification:(UNNotification *)notification
+         withCompletionHandler:(void (^)(UNNotificationPresentationOptions))completionHandler
 {
-     WKInspectorDetach(inspector);
-}
-
-- (BOOL)userNotificationCenter:(NSUserNotificationCenter *)center
-     shouldPresentNotification:(NSUserNotification *)notification
-{
-    return YES;
+    completionHandler(UNNotificationPresentationOptionBanner);
 }
 
 - (void)wakeFromSleep:(NSNotification *)notification

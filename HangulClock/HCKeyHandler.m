@@ -24,6 +24,14 @@
         preferences = thePreferences;
         listener = aListener;
         
+        // Listening to modifier keys globally needs the "Input Monitoring"
+        // permission on macOS 10.15+. Without it CGEventTapCreate returns NULL.
+        if (@available(macOS 10.15, *)) {
+            if (!CGPreflightListenEventAccess()) {
+                CGRequestListenEventAccess();
+            }
+        }
+        
         // listen to keyboard events
         CFMachPortRef eventTap = CGEventTapCreate(
             kCGHIDEventTap,
@@ -33,6 +41,10 @@
             &onModifierKeyChange,
             (__bridge void *)(self)
         );
+        if (!eventTap) {
+            NSLog(@"couldn't create event tap, modifier key shortcut disabled");
+            return self;
+        }
         CFRunLoopSourceRef runLoopSourceRef = CFMachPortCreateRunLoopSource(
             NULL,
             eventTap,
@@ -68,6 +80,11 @@
 
 CGEventRef onModifierKeyChange(CGEventTapProxy proxy, CGEventType type, CGEventRef event, void* self)
 {
+    
+    // the system disables a tap that is too slow / on user input; ignore those
+    if (type != kCGEventFlagsChanged) {
+        return event;
+    }
     
     HCKeyHandler* this = (__bridge HCKeyHandler*)self;
     if((CGEventGetFlags(event) & [this.preferences interactionShortcut]) == 0) {

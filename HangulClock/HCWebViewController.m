@@ -55,11 +55,30 @@
         configuration: [self sharedConfig]
     ];
     
-    [webView setValue:@YES forKey:@"drawsTransparentBackground"];
-    [webView.configuration.preferences
-        setValue: @YES
-        forKey: @"developerExtrasEnabled"
-    ];
+    // Transparent background. "drawsTransparentBackground" no longer exists on
+    // WKWebView; "drawsBackground" is the key current macOS uses. KVC on a key
+    // that doesn't exist throws, so never let that take the app down.
+    @try {
+        [webView setValue:@NO forKey:@"drawsBackground"];
+    } @catch (NSException* exception) {
+        NSLog(@"couldn't make web view transparent: %@", exception);
+    }
+    if (@available(macOS 12.0, *)) {
+        webView.underPageBackgroundColor = [NSColor clearColor];
+    }
+    
+    // Web Inspector (right click > Inspect Element)
+    @try {
+        [webView.configuration.preferences
+            setValue: @YES
+            forKey: @"developerExtrasEnabled"
+        ];
+    } @catch (NSException* exception) {
+        NSLog(@"couldn't enable developer extras: %@", exception);
+    }
+    if (@available(macOS 13.3, *)) {
+        webView.inspectable = YES;
+    }
     webView.navigationDelegate = (id<WKNavigationDelegate>)self;
     
     return webView;
