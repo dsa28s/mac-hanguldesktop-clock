@@ -3,3 +3,8 @@
 server/node_modules/
 server/release/node_modules/
 server/release/localnode
+
+# CocoaPods checkout and per-user Xcode state
+Pods/
+xcuserdata/
+.DS_Store
