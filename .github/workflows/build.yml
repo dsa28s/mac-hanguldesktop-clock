@@ -1,0 +1,57 @@
+name: Build
+
+on:
+  push:
+    branches: [master, macos-modernization]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # Intel runner: the app bundles the Node binary used for the build
+    # (server/release/localnode), so it must be an x86_64 Node.
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install CocoaPods dependencies
+        run: pod install
+
+      - name: Build
+        run: |
+          xcodebuild \
+            -workspace "Hangul Clock for Mac.xcworkspace" \
+            -scheme "Hangul Clock" \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package
+        run: |
+          APP="$(find build/Build/Products/Release -maxdepth 1 -name '*.app' | head -1)"
+          echo "built: $APP"
+          lipo -archs "$APP/Contents/MacOS/"* || true
+          codesign --force --deep --sign - "$APP"
+          mkdir -p dist
+          ditto -c -k --keepParent "$APP" "dist/HangulClock-macos-intel.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HangulClock-macos-intel
+          path: dist/HangulClock-macos-intel.zip
+
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" dist/HangulClock-macos-intel.zip --generate-notes
