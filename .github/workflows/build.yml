@@ -12,15 +12,21 @@ permissions:
 
 jobs:
   build:
-    # Intel runner: the app bundles the Node binary used for the build
-    # (server/release/localnode), so it must be an x86_64 Node.
-    runs-on: macos-15-intel
+    # Intel runners (macos-15-intel) are scarce and often queue for a long time,
+    # so build on the default Apple Silicon runner and cross-compile for x86_64.
+    # The app bundles the Node binary used for the build (server/release/localnode),
+    # so Node itself must be the x64 build: it runs through Rosetta on this runner.
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install Rosetta
+        run: softwareupdate --install-rosetta --agree-to-license || true
 
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          architecture: x64
 
       - name: Install CocoaPods dependencies
         run: pod install
@@ -32,6 +38,7 @@ jobs:
             -scheme "Hangul Clock" \
             -configuration Release \
             -derivedDataPath build \
+            ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY="" \
             build
@@ -40,7 +47,8 @@ jobs:
         run: |
           APP="$(find build/Build/Products/Release -maxdepth 1 -name '*.app' | head -1)"
           echo "built: $APP"
-          lipo -archs "$APP/Contents/MacOS/"* || true
+          lipo -archs "$APP/Contents/MacOS/"*
+          file "$APP/Contents/Resources/localnode"
           codesign --force --deep --sign - "$APP"
           mkdir -p dist
           ditto -c -k --keepParent "$APP" "dist/HangulClock-macos-intel.zip"
