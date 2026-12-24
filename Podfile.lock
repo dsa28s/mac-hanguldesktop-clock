@@ -1,0 +1,16 @@
+PODS:
+  - SocketRocket (0.7.1)
+
+DEPENDENCIES:
+  - SocketRocket (~> 0.7.1)
+
+SPEC REPOS:
+  trunk:
+    - SocketRocket
+
+SPEC CHECKSUMS:
+  SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
+
+PODFILE CHECKSUM: b2c6e7ca20aacc8dfd403699eb886e8c0a47ad49
+
+COCOAPODS: 1.17.0
