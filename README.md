@@ -29,7 +29,7 @@ pod install
 open "Hangul Clock for Mac.xcworkspace"
 ```
 빌드 시 `server/build.sh`가 위젯 서버를 빌드하고, 사용 중인 Node 22 실행 파일을 앱에 `localnode`로 포함합니다 (첫 빌드는 npm 패키지 설치 때문에 몇 분 걸립니다).
-CocoaPods로 SocketRocket 0.7.x, Sparkle 1.27.x를 설치합니다 (Podfile.lock은 `pod install` 시 새로 생성됩니다).
+CocoaPods로 SocketRocket 0.7.x를 설치합니다 (Podfile.lock은 `pod install` 시 새로 생성됩니다).
 
 ### 문구
 문구는 '문구서버' 로부터 받아오며, 곧 사용자가 변경할 수 있도록 업데이트 될 예정입니다.

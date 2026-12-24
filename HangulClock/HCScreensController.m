@@ -151,11 +151,12 @@ int const MAX_DISPLAYS = 42;
 // can't belive you are making. me. do. this.
 static CFDictionaryRef getDisplayInfoDictionary(CGDirectDisplayID displayID)
 {
-    CFDictionaryRef info = nil;
+    CFDictionaryRef result = NULL;
     io_iterator_t iter;
     io_service_t serv;
     
     CFMutableDictionaryRef matching = IOServiceMatching("IODisplayConnect");
+    if (!matching) return NULL;
     
     // releases matching for us
     kern_return_t err = IOServiceGetMatchingServices(
@@ -163,45 +164,35 @@ static CFDictionaryRef getDisplayInfoDictionary(CGDirectDisplayID displayID)
         matching,
         &iter
     );
-    if (err) return nil;
+    if (err) return NULL;
     
     while ((serv = IOIteratorNext(iter)) != 0)
     {
-        
-        CFIndex vendorID, productID;
-        CFNumberRef vendorIDRef, productIDRef;
-        Boolean success;
-        
-        info = IODisplayCreateInfoDictionary(serv,kIODisplayOnlyPreferredName);
-        
-        vendorIDRef = CFDictionaryGetValue(info, CFSTR(kDisplayVendorID));
-        productIDRef = CFDictionaryGetValue(info, CFSTR(kDisplayProductID));
-        
-        success = CFNumberGetValue(
-            vendorIDRef,
-            kCFNumberCFIndexType,
-            &vendorID
+        CFDictionaryRef info = IODisplayCreateInfoDictionary(
+            serv,
+            kIODisplayOnlyPreferredName
         );
+        IOObjectRelease(serv);
+        if (!info) continue;
         
-        success &= CFNumberGetValue(
-            productIDRef,
-            kCFNumberCFIndexType,
-            &productID
-        );
+        CFNumberRef vendorIDRef = CFDictionaryGetValue(info, CFSTR(kDisplayVendorID));
+        CFNumberRef productIDRef = CFDictionaryGetValue(info, CFSTR(kDisplayProductID));
+        CFIndex vendorID = 0, productID = 0;
         
-        if (!success || CGDisplayVendorNumber(displayID) != vendorID ||
-            CGDisplayModelNumber(displayID)  != productID) {
-            CFRelease(info);
-            info = nil;
-            continue;
+        Boolean success = vendorIDRef && productIDRef &&
+            CFNumberGetValue(vendorIDRef, kCFNumberCFIndexType, &vendorID) &&
+            CFNumberGetValue(productIDRef, kCFNumberCFIndexType, &productID);
+        
+        if (success && CGDisplayVendorNumber(displayID) == vendorID &&
+            CGDisplayModelNumber(displayID) == productID) {
+            result = info;
+            break;
         }
-        
-        break;
+        CFRelease(info);
     }
     
-    IOObjectRelease(serv);
     IOObjectRelease(iter);
-    return info;
+    return result;
 }
 
 

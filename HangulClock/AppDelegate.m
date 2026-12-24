@@ -188,6 +188,12 @@ int const PORT = 2320;
     NSString* nodePath   = [bundle pathForResource:@"localnode" ofType:nil];
     NSString* serverPath = [bundle pathForResource:@"server" ofType:@"js"];
 
+    if (!nodePath || !serverPath) {
+        // fileURLWithPath:nil would throw; the server resources come from server/build.sh
+        NSLog(@"widget server files (localnode / server.js) are missing from the app bundle");
+        return nil;
+    }
+
     NSTask *task = [[NSTask alloc] init];
 
     [task setStandardOutput:[NSPipe pipe]];

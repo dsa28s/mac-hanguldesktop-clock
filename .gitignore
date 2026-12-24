@@ -8,3 +8,6 @@ server/release/localnode
 Pods/
 xcuserdata/
 .DS_Store
+
+# stray file created by an old widget command (curl -sD -o ...)
+server/-o

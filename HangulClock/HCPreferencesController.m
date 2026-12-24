@@ -81,8 +81,10 @@
     [self widgetDirChanged:self.widgetDir];
     
     NSString* shortcutKey = [self getInteractionShortcutKey];
-    NSNumber* tag = [shortcutKeyMapping allKeysForObject:shortcutKey][0];
-    [interactionShortcutRadio selectCellWithTag:[tag integerValue]];
+    NSNumber* tag = [[shortcutKeyMapping allKeysForObject:shortcutKey] firstObject];
+    if (tag) {
+        [interactionShortcutRadio selectCellWithTag:[tag integerValue]];
+    }
     
 }
 
