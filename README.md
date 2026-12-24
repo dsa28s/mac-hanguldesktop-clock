@@ -4,7 +4,7 @@
 
 ![한글시계](screenshot/Screen%20Shot%202017-09-29%20at%205.23.39%20PM.png)
 
-이 저장소는 [dsa28s/mac-hanguldesktop-clock](https://github.com/dsa28s/mac-hanguldesktop-clock)(2017)을 최신 macOS에서 빌드하고 실행되도록 고친 버전입니다. 수정 내용은 `macos-modernization` 브랜치에 있습니다.
+이 저장소는 [dsa28s/mac-hanguldesktop-clock](https://github.com/dsa28s/mac-hanguldesktop-clock)(2017)을 최신 macOS에서 빌드하고 실행되도록 고친 버전입니다. 수정 내용은 `master` 브랜치에 합쳐져 있습니다.
 
 ## 요구 사항
 
@@ -45,7 +45,7 @@ Apple Silicon은 지원하지 않습니다. 프로젝트가 `ARCHS = x86_64`로 
 3. 의존성을 설치하고 빌드합니다.
 
 ```
-git clone -b macos-modernization https://github.com/dayyhong-chekevara/mac-hanguldesktop-clock.git
+git clone https://github.com/dayyhong-chekevara/mac-hanguldesktop-clock.git
 cd mac-hanguldesktop-clock
 pod install
 xcodebuild -workspace "Hangul Clock for Mac.xcworkspace" -scheme "Hangul Clock" \
